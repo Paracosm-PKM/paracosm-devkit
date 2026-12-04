@@ -1,0 +1,20 @@
+{
+  "$schema": "./plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "page-notifications",
+  "name": "Plugin API Tour",
+  "version": "1.0.0",
+  "description": "Every plugin registration, including a scheduled HTTP request that shows a toast.",
+  "author": "Paracosm",
+  "permissions": {
+    "extendUI": true,
+    "notes": "write",
+    "attachments": "write",
+    "accounts": "read",
+    "notifications": true,
+    "receiveHttp": true,
+    "sendHttp": ["self"],
+    "background": true
+  },
+  "engines": { "paracosm": ">=1.0.0 <2.0.0" }
+}

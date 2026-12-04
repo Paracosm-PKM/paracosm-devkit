@@ -1,0 +1,16 @@
+{
+  "$schema": "./plugin.schema.json",
+  "schemaVersion": 1,
+  "id": "page-notifications",
+  "name": "Page Notifications Example",
+  "version": "1.0.0",
+  "description": "Page notifications starter, with an optional complete API tour.",
+  "engines": {
+    "paracosm": ">=1.0.0 <2.0.0"
+  },
+  "dependencies": {},
+  "permissions": {
+    "notes": "read",
+    "notifications": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "paracosm-plugin-devkit",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:examples": "node scripts/build.mjs --examples",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/smoke.test.mjs scripts/toolkit.test.mjs",
+    "package": "npm run typecheck && npm run build && npm test && node scripts/package.mjs",
+    "package:examples": "npm run typecheck && npm run build:examples && npm test && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^7.3.7",
+    "@mui/icons-material": "^7.3.7",
+    "lucide-react": "^0.556.0",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "slate": "0.146.0",
+    "slate-history": "^0.113.1",
+    "slate-react": "0.147.3",
+    "esbuild": "0.28.2",
+    "fflate": "^0.8.3",
+    "semver": "^7.7.3",
+    "typescript": "^5.9.3"
+  },
+  "engines": { "node": ">=24" }
+}
