@@ -4,6 +4,7 @@ import type { PageSummary } from './StorageModel';
 export declare const isFormField: (node: unknown) => node is ParacosmFormField;
 export declare const inlineFormTypes: readonly ["inline-form-field", "inline-calendar", "inline-number", "inline-signature"];
 export declare const isInlineFormField: (node: unknown) => boolean;
+export declare const isSignatureField: (field: ParacosmFormField) => field is import("./ParacosmSlate").ParacosmFormSignature | import("./ParacosmSlate").ParacosmInlineSignature;
 export declare const isCalendarFormField: (node: unknown) => node is Extract<ParacosmFormField, {
     type: "form-date" | "inline-calendar";
 }>;
@@ -13,7 +14,7 @@ export declare function formAttribute(field: Pick<ParacosmFormField, 'label' | '
 /** The generated label and value type, including the separator before the value. */
 export declare const formAttributePrefix: (tag: string) => string | undefined;
 export declare const isCheckboxValue: (value: unknown) => value is FormCheckboxValue;
-export declare const nextCheckboxValue: (value: FormCheckboxValue) => FormCheckboxValue;
+export declare function nextCheckboxValue(value: FormCheckboxValue, direction?: 1 | -1): FormCheckboxValue;
 export declare const checkboxStateLabel: (value: FormCheckboxValue) => "Checked" | "Unchecked" | "Error" | "Indeterminate";
 /** A form field containing multiple independently selectable options. */
 export type FormListField = ParacosmFormTogglelist | ParacosmFormChecklist;

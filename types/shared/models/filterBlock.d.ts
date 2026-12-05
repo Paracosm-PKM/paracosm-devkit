@@ -109,4 +109,4 @@ export declare function filterPage(page: ScriptPageSource & {
     };
 }): FilterPage;
 /** Form values in table and filter scripts come from the same page projection. */
-export declare function evaluatedScriptPage(content: PageModel['content'], source?: ScriptPageSource, indexedTags?: string[]): FilterPage;
+export declare function evaluatedScriptPage(content: PageModel['content'], source?: ScriptPageSource, indexedTags?: string[], indexExcludesFormAttributes?: boolean): FilterPage;

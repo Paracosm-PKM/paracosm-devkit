@@ -1,5 +1,5 @@
 // Generated from Paracosm public models. Do not edit by hand.
-import type { ParacosmDescendent } from './ParacosmSlate';
+import type { ParacosmDescendent, ParacosmListItem } from './ParacosmSlate';
 import type { PageModel } from './PageModel';
 import type { IconModel } from './IconModel';
 import type { NoteModel } from './NoteModel';
@@ -114,6 +114,10 @@ export interface TimelineCatalog {
 }
 /** A dated note stored in an Event List, with rich-text summary and details. */
 export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> {
+    /** Authored hashtags indexed from the saved summary and details. */
+    _computed?: {
+        _tags: string[];
+    };
     /** Alternative labels offered when inserting a link to this event. */
     standardAliases?: string[];
     /** Stable list insertion order for events sharing a timestamp. */
@@ -149,6 +153,12 @@ export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> 
 }
 /** Names of the rich-text body fields on a Timeline event. */
 export type EventNoteField = 'summary' | 'details';
+/** A stored Event List item has metadata alongside its rich-text children. */
+export type TimelineEventItem = ParacosmListItem & {
+    timelineEvent: Omit<TimelineEvent, EventNoteField>;
+};
+export declare const isTimelineEventItem: (node: ParacosmDescendent) => node is TimelineEventItem;
+export declare function withoutEventTagIndex(item: TimelineEventItem): TimelineEventItem;
 /** Navigation summary of a page that stores Timeline events. */
 export interface EventList {
     /** ID of the page storing the event notes. */
@@ -228,6 +238,8 @@ export declare function filterEvents(events: TimelineEvent[], filters: TimelineF
 export declare const timelineEventOrderKey: (event: TimelineEvent) => string;
 export declare const compareTimelineEvents: (a: TimelineEvent, b: TimelineEvent) => number;
 export declare function eventListContent(events: TimelineEvent[]): ParacosmDescendent[];
-export declare function readEvents(content: ParacosmDescendent[]): TimelineEvent[];
+export declare function mapEventListItems(content: ParacosmDescendent[], project: (item: TimelineEventItem) => TimelineEventItem): ParacosmDescendent[];
+export declare function readEventItem(item: TimelineEventItem, includeComputed?: boolean): TimelineEvent;
+export declare function readEvents(content: ParacosmDescendent[], includeComputed?: boolean): TimelineEvent[];
 /** Shift selected calendar ordinals, retaining smaller fields and clamping shorter instances. */
 export declare function moveCalendarUnits(calendar: Calendar, unitId: string, timestamp: number, delta: number): number;

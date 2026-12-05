@@ -11,6 +11,7 @@ import type { TableCellSpan, TablePreviewLayout } from './tableLayout';
 import type { NodeViewSettings, NodeViewState } from './nodeView';
 import type { BlockLayout } from './blockLayout';
 import type { ColumnMode } from './columnLayout';
+import type { EventNoteField, TimelineEvent } from './Timeline';
 /** A Slate text leaf carrying Paracosm formatting, comments, or transient decorations. */
 export interface ParacosmLeaf extends SlateText {
     /** Comments attached to this text or its zero-width anchor. */
@@ -495,7 +496,7 @@ export type ParacosmFormToggle = FormFieldSettings & {
 };
 /** Direction in which the field's option controls are arranged. */
 export type FormOptionLayout = 'vertical' | 'horizontal';
-/** Stored state of a checkbox, including mixed and error states. */
+/** Shared stored state of a checkbox, including mixed and error states. */
 export type FormCheckboxValue = boolean | 'indeterminate' | 'error';
 /** A single-choice field that displays options as radio buttons. */
 export type ParacosmFormRadio = Omit<ParacosmFormSelect, 'type' | 'allowOther' | 'otherSelected' | keyof FormTextLimits> & {
@@ -579,13 +580,19 @@ export type ParacosmInlineCalendar = Omit<ParacosmFormDate, 'type' | 'blockLayou
 };
 /** Points in canvas-relative coordinates between zero and one. */
 export type SignatureStroke = [number, number][];
-export type ParacosmInlineSignature = FormFieldSettings & {
-    type: 'inline-signature';
+/** A handwritten signature occupying its own form block. */
+export type ParacosmFormSignature = FormFieldSettings & {
+    type: 'form-signature';
+    blockLayout?: BlockLayout;
     label: string;
     value: boolean;
     strokes: SignatureStroke[];
     textAlign?: AlignDirection;
     children: ParacosmLeaf[];
+};
+/** Signature format used by older documents. */
+export type ParacosmInlineSignature = Omit<ParacosmFormSignature, 'type' | 'blockLayout'> & {
+    type: 'inline-signature';
 };
 export type FormNumberLimits = {
     digits?: number;
@@ -610,7 +617,7 @@ export type ParacosmFormGroupBlock = {
     children: ParacosmElement[];
 };
 /** Any interactive form control supported in a Slate note. */
-export type ParacosmFormField = ParacosmTextFormField | ParacosmFormSelect | ParacosmFormToggle | ParacosmFormSlider | ParacosmFormRadio | ParacosmFormCheckbox | ParacosmFormTogglelist | ParacosmFormChecklist | ParacosmFormDate | ParacosmInlineCalendar | ParacosmInlineSignature | ParacosmInlineNumber;
+export type ParacosmFormField = ParacosmTextFormField | ParacosmFormSelect | ParacosmFormToggle | ParacosmFormSlider | ParacosmFormRadio | ParacosmFormCheckbox | ParacosmFormTogglelist | ParacosmFormChecklist | ParacosmFormDate | ParacosmInlineCalendar | ParacosmFormSignature | ParacosmInlineSignature | ParacosmInlineNumber;
 /** An embedded graph of page links, relationships, or proximity connections. */
 export type ParacosmNodeView = {
     blockLayout?: BlockLayout;
@@ -887,8 +894,8 @@ export type ParacosmIcon = {
 };
 /** Ordered, unordered, or task list kind. */
 export type ListType = 'ordered-list' | 'unordered-list' | 'todo-list';
-/** Display state of an item in a to-do list. */
-export type TodoState = 'empty' | 'checked' | 'indeterminate' | 'error';
+/** To-do checkbox state, including strings read from older documents. */
+export type TodoState = FormCheckboxValue | 'empty' | 'checked';
 /** A list block containing list items. */
 export type ParacosmList = {
     /** Marks this block as the page itself when it is the sole top-level node. */
@@ -904,8 +911,10 @@ export type ParacosmList = {
 export type ParacosmListItem = {
     /** Slate element kind used to select its renderer and editing behavior. */
     type: 'list-item';
-    /** Absent means empty; used when the parent is a todo list. */
+    /** Absent means unchecked. New edits save a FormCheckboxValue. */
     todoState?: TodoState;
+    /** Metadata for a Timeline event stored in an Event List. */
+    timelineEvent?: Omit<TimelineEvent, EventNoteField>;
     /** Horizontal alignment override for the element. */
     textAlign?: AlignDirection;
     /** Content of the item, including any nested lists. */
