@@ -121,16 +121,13 @@ For a working example of every capability, check [the examples](./src/examples/m
 
 Both builds use the same plugin ID; replace an installed copy through the normal uninstall/restart/install flow when switching examples.
 
-The starter uses `plugin.json` and requests only note reads and notifications; it
-runs in the restricted runtime. The API tour uses `plugin.examples.json` and
-requests `extendUI` for its React renderers and other registrations. Both builds
-keep their server workers restricted and require no full server access. UI code
-has the signed-in user's browser-session access; review that grant before
-activation. Plugins that separately request `fullServer` require typing `DANGER`.
+- The starter uses `plugin.json` and requests only note reads and notifications; it
+runs in the restricted runtime.
+- The API tour uses `plugin.examples.json` and requests `extendUI` for its React renderers and other registrations.
 
-The tour registers an Example Days Calendar, `/ExampleHttpToast`, an authenticated
-incoming HTTP handler, and a scheduled job. Every 30 seconds the job sends a JSON
-request to its own handler, which displays a toast. The slash command triggers
-the same request immediately. Disable **Enable HTTP timer toasts** in plugin
-preferences to stop recurring toasts. The endpoint credential stays in the
-worker's closure, and `sendHttp: ["self"]` permits the local endpoint.
+The tour registers an Example Days Calendar, `/ExampleHttpToast`, an authenticated incoming HTTP handler, and a scheduled job.
+
+- Every 30 seconds the job sends a JSON request to its own handler, which displays a toast.
+  - Disable **Enable HTTP timer toasts** in plugin preferences to stop recurring toasts.
+- The slash command triggers the same request immediately.
+- The endpoint credential stays in the worker's closure, and `sendHttp: ["self"]` permits the local endpoint.

@@ -43,6 +43,11 @@ export interface PluginPorter {
     /** Menu label shown for the action. */
     menuStr: string;
 }
+/** Import action that may open a dialog directly in the client. */
+export interface PluginImporter extends PluginPorter {
+    /** Host-assigned ID of the dialog that receives the selected file text. */
+    dialogId?: string;
+}
 /** Export action registered for either a page or a whole World. */
 export interface PluginExporter extends PluginPorter {
     /** Determines which source data the exporter receives. */
@@ -100,7 +105,7 @@ export interface PluginUI {
     /** Registered SVG icons supplied by plugins. */
     icons: CustomIcon[];
     /** Available plugin import actions. */
-    importers?: PluginPorter[];
+    importers?: PluginImporter[];
     /** Available plugin export actions. */
     exporters?: PluginExporter[];
     /** Registered dialog renderers. */
@@ -456,8 +461,12 @@ export interface PluginAPI {
     registerComponent: (element: CustomElementModel) => void;
     /** Registers an SVG icon for use by the plugin and host. */
     registerIcon: (icon: CustomIcon) => void;
-    /** Adds an import action whose callback receives file text and can return pages. */
-    registerImporter: (fileExtension: string, menuStr: string, callback: (fileData: string) => PageModel | Omit<PageModel, '_computed'> | Omit<PageModel, '_computed'>[] | void | Promise<PageModel | Omit<PageModel, '_computed'> | Omit<PageModel, '_computed'>[] | void>) => void;
+    registerImporter: {
+        /** Adds an import action whose callback receives file text and can return pages. */
+        (fileExtension: string, menuStr: string, callback: (fileData: string) => PageModel | Omit<PageModel, '_computed'> | Omit<PageModel, '_computed'>[] | void | Promise<PageModel | Omit<PageModel, '_computed'> | Omit<PageModel, '_computed'>[] | void>): void;
+        /** Opens an already registered dialog in the client with the local file text as data.fileData. */
+        (fileExtension: string, menuStr: string, dialogId: string): void;
+    };
     /** Adds an export action whose callback can download the output. */
     registerExporter: {
         /** Registers an action that exports a single page. */

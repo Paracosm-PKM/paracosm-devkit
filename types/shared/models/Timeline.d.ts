@@ -64,8 +64,11 @@ export interface TimelineFilters {
 }
 /** Vertical timeline, horizontal timeline, or event list presentation. */
 export type TimelineViewMode = 'vertical' | 'horizontal' | 'list';
+export type TimelineMoveScope = 'event' | 'dependents' | 'group';
 /** A Calendar-aligned, filterable view of the events in an Event List. */
 export interface Timeline {
+    /** View policy, returned to World administrators only. */
+    permissions?: import('../pagePermissions').ViewPermissions;
     /** Stable ID referenced by Timeline views. */
     id: string;
     /** Display name of the Timeline. */
@@ -91,7 +94,9 @@ export interface TimelineReference {
     timestamp: number;
 }
 /** Editable Calendar and Timeline catalog with optional alignment and deletion instructions. */
-export type TimelineCatalogInput = Omit<TimelineCatalog, 'timelines'> & {
+export type TimelineCatalogInput = Omit<TimelineCatalog, 'timelines' | 'defaultTimelineId'> & {
+    /** Set or clear the World's explicit default Timeline. */
+    defaultTimelineId?: string | null;
     /** Timeline definitions with optional reference points for alignment. */
     timelines: (Timeline & {
         /** Existing Timeline or event used to resolve the new Timeline's origin. */
@@ -111,9 +116,25 @@ export interface TimelineCatalog {
     calendars: Calendar[];
     /** Timeline definitions available in the World. */
     timelines: Timeline[];
+    /** Explicit default Timeline. Null suppresses the single-Timeline fallback for a restricted catalog. */
+    defaultTimelineId?: string | null;
 }
+export declare function defaultTimeline(catalog: TimelineCatalog): Timeline | undefined;
+export interface TimelineEventDependency {
+    /** Source event in the same Event List. */
+    sourceId: string;
+    /** Use the end of the source span. Otherwise use the source event's start. */
+    sourceEndpoint?: 'end';
+    /** Signed difference in Event List coordinates, or calendar prime units when projected. */
+    offset: number;
+}
+export type TimelineDependencyEdge = TimelineEventDependency & {
+    eventId: string;
+};
 /** A dated note stored in an Event List, with rich-text summary and details. */
 export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> {
+    /** Read-only placeholder returned when a Timeline may display the position but not the event. */
+    unauthorized?: true;
     /** Authored hashtags indexed from the saved summary and details. */
     _computed?: {
         _tags: string[];
@@ -124,6 +145,8 @@ export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> 
     listOrder?: string;
     /** Event start in Event List coordinates when stored, or in calendar prime units in a Timeline view. */
     timestamp: number;
+    /** Places this event's start at an offset from another event's start. */
+    dependency?: TimelineEventDependency;
     /** An uncertain date; omitted fields retain an anchor value for positioning. */
     approximate?: boolean;
     /** Unit IDs intentionally left unspecified in the start date. */
@@ -161,6 +184,8 @@ export declare const isTimelineEventItem: (node: ParacosmDescendent) => node is 
 export declare function withoutEventTagIndex(item: TimelineEventItem): TimelineEventItem;
 /** Navigation summary of a page that stores Timeline events. */
 export interface EventList {
+    /** View policy, returned to World administrators only. */
+    permissions?: import('../pagePermissions').ViewPermissions;
     /** ID of the page storing the event notes. */
     id: number;
     /** Display title of the Event List. */

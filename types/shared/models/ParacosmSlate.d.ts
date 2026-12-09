@@ -20,6 +20,8 @@ export interface ParacosmLeaf extends SlateText {
     syntax?: string;
     /** Transient decoration for words accepted by this World's dictionary. */
     dictionaryWord?: boolean;
+    /** Transient decoration for words flagged by this World's Deadnames list. */
+    deadname?: boolean;
     /** Named relative size used to render the text. */
     textSize?: TextSize;
     /** Whether to render the text in bold. */
@@ -675,6 +677,9 @@ export type ParacosmTimelineView = {
         timelineId: string;
         /** Saved filters for the Timeline view. */
         filters: import('./Timeline').TimelineFilters;
+        /** Whether all visible dependency arrows are shown without hovering. */
+        showDependencies?: boolean;
+        moveScope?: import('./Timeline').TimelineMoveScope;
         /** Calendar unit used to group or label the time axis. */
         unitId?: string;
         /** Saved viewport anchor in calendar prime units. */

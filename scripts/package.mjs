@@ -19,7 +19,7 @@ await collect(join(root, 'dist'));
 if (!files['main.mjs'] || !files['plugin.json']) throw new Error('Run the build before packaging.');
 if (
   Object.keys(files).length > 2048 ||
-  Object.values(files).reduce((size, bytes) => size + bytes.length, 0) > 64 * 1024 * 1024
+  Object.values(files).reduce((size, bytes) => size + bytes.length, 0) > 128 * 1024 * 1024
 )
   throw new Error('Plugin exceeds host archive limits.');
 const archive = zipSync(files, { mtime: new Date('2000-01-01T00:00:00Z') });
