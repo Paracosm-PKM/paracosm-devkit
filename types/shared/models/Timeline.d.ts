@@ -133,6 +133,10 @@ export type TimelineDependencyEdge = TimelineEventDependency & {
 };
 /** A dated note stored in an Event List, with rich-text summary and details. */
 export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> {
+    /** The OutlineBlock document that owns the summary, details, and lifecycle. */
+    outlinePageId?: number;
+    /** Restrictions inherited from spoiler blocks around the source line. */
+    outlineSourcePolicy?: import('../pagePermissions').ViewPermissions | null;
     /** Read-only placeholder returned when a Timeline may display the position but not the event. */
     unauthorized?: true;
     /** Authored hashtags indexed from the saved summary and details. */
@@ -177,6 +181,16 @@ export interface TimelineEvent extends NoteModel<string, 'summary' | 'details'> 
 /** Names of the rich-text body fields on a Timeline event. */
 export type EventNoteField = 'summary' | 'details';
 /** A stored Event List item has metadata alongside its rich-text children. */
+export type TimelineEventPlacement = Pick<TimelineEvent, 'timestamp' | 'endTimestamp' | 'listOrder'>;
+export type TimelinePlacementChange = {
+    id: string;
+    before: TimelineEventPlacement;
+    after: TimelineEventPlacement;
+};
+export type TimelinePlacementResult<T> = {
+    result: T;
+    placementChanges: TimelinePlacementChange[];
+};
 export type TimelineEventItem = ParacosmListItem & {
     timelineEvent: Omit<TimelineEvent, EventNoteField>;
 };

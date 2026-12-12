@@ -2,7 +2,7 @@
 import type { FormEntry, FormNumberLimits, FormSelectSource, FormTextLimits, ParacosmFormField, ParacosmFormSelect, ParacosmFormRadio, ParacosmFormTogglelist, ParacosmFormChecklist, FormCheckboxValue, FormOptionLayout } from './ParacosmSlate';
 import type { PageSummary } from './StorageModel';
 export declare const isFormField: (node: unknown) => node is ParacosmFormField;
-export declare const inlineFormTypes: readonly ["inline-form-field", "inline-calendar", "inline-number", "inline-signature"];
+export declare const inlineFormTypes: readonly ["inline-form-field", "inline-calendar", "inline-number", "inline-signature", "custom-inline-form"];
 export declare const isInlineFormField: (node: unknown) => boolean;
 export declare const isSignatureField: (field: ParacosmFormField) => field is import("./ParacosmSlate").ParacosmFormSignature | import("./ParacosmSlate").ParacosmInlineSignature;
 export declare const isCalendarFormField: (node: unknown) => node is Extract<ParacosmFormField, {

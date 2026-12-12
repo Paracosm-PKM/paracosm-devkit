@@ -2,7 +2,7 @@
 import type { PageModel } from './PageModel';
 import type { AttachmentModel } from './AttachmentModel';
 import type { IconName } from './IconModel';
-import type { ParacosmCustomElement } from './ParacosmSlate';
+import type { ParacosmCustomElement, ParacosmCustomInlineForm } from './ParacosmSlate';
 import type { CustomIcon } from './CustomIconModel';
 import type { WorldInfo, WorldModel } from './WorldModel';
 /** An insertion choice in a plugin's Style Bar menu. */
@@ -303,7 +303,13 @@ export interface PluginComponentRenderProps {
     /** Host React instance for rendering and hooks. */
     React: typeof import('react');
     /** Host UI components available to the editor renderer. */
-    components: Pick<typeof import('@mui/material'), 'Box' | 'Button' | 'Chip' | 'IconButton' | 'TextField' | 'Typography'>;
+    components: Pick<typeof import('@mui/material'), 'Box' | 'Button' | 'Chip' | 'Dialog' | 'DialogActions' | 'DialogContent' | 'DialogTitle' | 'IconButton' | 'InputAdornment' | 'ListItemIcon' | 'Menu' | 'MenuItem' | 'TextField' | 'Tooltip' | 'Typography'> & {
+        HistogramChart: import('react').ComponentType<{
+            values: readonly number[];
+        } | {
+            buckets: readonly [label: string, count: number][];
+        }>;
+    };
     /** Host component for rendering registered icon names. */
     Icon: import('react').ComponentType<{
         /** Name of the icon to render. */
@@ -313,10 +319,25 @@ export interface PluginComponentRenderProps {
     }>;
     /** Current custom Slate element being rendered. */
     element: ParacosmCustomElement;
-    /** Applies changes to the element's saved HTML or plugin data. */
-    updateElement: (changes: Partial<Pick<ParacosmCustomElement, 'html' | 'data'>>) => void;
+    /** Applies changes to the element's markup, configuration, or form answer. */
+    updateElement: (changes: Partial<Pick<ParacosmCustomInlineForm, 'html' | 'data' | 'label' | 'value' | 'entryData'>> & {
+        /** Clear the independent answers of repeated copies when reconfiguring a field. */
+        resetFormEntries?: boolean;
+    }) => void;
     /** Whether the current editor disallows changes. */
     readOnly: boolean;
+    /** Whether the renderer may edit field configuration, even when form entry is allowed. */
+    configurationReadOnly: boolean;
+    /** Remove the current custom element if the page layout is editable. */
+    removeElement?: () => void;
+    /** Copy labeled counts as a chart-only table on the native editor clipboard. */
+    copyChart: (buckets: readonly [label: string, count: number][]) => Promise<void>;
+    /** Renders the native form field handle when the field's layout is editable. */
+    renderFieldHandle?: (options: {
+        menuId: string;
+        open: boolean;
+        onOpen: (anchor: HTMLButtonElement) => void;
+    }) => import('react').ReactNode;
     /** Slate-rendered children to include in the component output. */
     children?: import('react').ReactNode;
 }
@@ -399,8 +420,8 @@ export interface PluginAPI {
     }) => void;
     /** Registers a plugin calendar for use in Timelines and date fields. */
     registerCalendar: (calendar: import('./Timeline').Calendar) => void;
-    /** Adds a command to the editor's slash menu and registers its callback. */
-    registerSlashCommand: (command: PluginSlashCommand, callback: (context: PluginKeybindingContext & {
+    /** Adds a command that inserts an element or runs a server callback. */
+    registerSlashCommand: (command: PluginSlashCommand, callback?: (context: PluginKeybindingContext & {
         /** ID of the page where the command was invoked, when available. */
         pageId?: number;
     }) => void | Promise<void>) => void;
@@ -527,6 +548,8 @@ export interface PluginSlashCommand {
     label: string;
     /** Optional help text displayed with the command. */
     description?: string;
+    /** Custom element inserted at the caret instead of invoking a server callback. */
+    element?: ParacosmCustomElement;
 }
 /** Options for an outgoing plugin HTTP request. */
 export interface PluginHttpOptions {

@@ -12,6 +12,12 @@ import type { NodeViewSettings, NodeViewState } from './nodeView';
 import type { BlockLayout } from './blockLayout';
 import type { ColumnMode } from './columnLayout';
 import type { EventNoteField, TimelineEvent } from './Timeline';
+/** A line-owned event whose initial dates use its selected Timeline's coordinates. */
+export type SyncedEvent = Pick<TimelineEvent, 'id' | 'timestamp' | 'endTimestamp' | 'dependency' | 'approximate' | 'omittedDateUnits' | 'omittedEndDateUnits' | 'icon'> & {
+    pageId: number;
+    timelineId: string;
+    listId: number;
+};
 /** A Slate text leaf carrying Paracosm formatting, comments, or transient decorations. */
 export interface ParacosmLeaf extends SlateText {
     /** Comments attached to this text or its zero-width anchor. */
@@ -108,6 +114,8 @@ export interface ParacosmRange extends SlateRange {
 export type AlignDirection = 'left' | 'center' | 'right' | 'justify';
 /** An ordinary rich-text paragraph. */
 export type ParacosmParagraph = {
+    /** Event generated from this line in an OutlineBlock. */
+    syncedEvent?: SyncedEvent;
     /** Slate element kind used to select its renderer and editing behavior. */
     type: 'paragraph';
     /** Saved indentation level for the paragraph. */
@@ -121,6 +129,8 @@ export type ParacosmParagraph = {
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 /** A heading that can be folded or targeted by an internal link. */
 export type ParacosmHeading = {
+    /** Event generated from this heading in an OutlineBlock. */
+    syncedEvent?: SyncedEvent;
     /** Slate element kind used to select its renderer and editing behavior. */
     type: 'heading';
     /** Saved indentation level for the heading. */
@@ -401,6 +411,7 @@ export type FormTextLimits = {
 /** The answer saved for one repeated instance of a form field. */
 export type FormEntry = {
     value: string | number | boolean | Record<string, FormCheckboxValue>;
+    entryData?: Record<string, unknown>;
     selectedPageId?: number;
     otherSelected?: boolean;
     answered?: boolean;
@@ -619,7 +630,7 @@ export type ParacosmFormGroupBlock = {
     children: ParacosmElement[];
 };
 /** Any interactive form control supported in a Slate note. */
-export type ParacosmFormField = ParacosmTextFormField | ParacosmFormSelect | ParacosmFormToggle | ParacosmFormSlider | ParacosmFormRadio | ParacosmFormCheckbox | ParacosmFormTogglelist | ParacosmFormChecklist | ParacosmFormDate | ParacosmInlineCalendar | ParacosmFormSignature | ParacosmInlineSignature | ParacosmInlineNumber;
+export type ParacosmFormField = ParacosmTextFormField | ParacosmFormSelect | ParacosmFormToggle | ParacosmFormSlider | ParacosmFormRadio | ParacosmFormCheckbox | ParacosmFormTogglelist | ParacosmFormChecklist | ParacosmFormDate | ParacosmInlineCalendar | ParacosmFormSignature | ParacosmInlineSignature | ParacosmInlineNumber | ParacosmCustomInlineForm;
 /** An embedded graph of page links, relationships, or proximity connections. */
 export type ParacosmNodeView = {
     blockLayout?: BlockLayout;
@@ -728,6 +739,15 @@ export type ParacosmCustomInlineVoid = CustomElementProperties & {
     /** Placeholder leaves required by Slate for the void element. */
     children: ParacosmLeaf[];
 };
+/** A plugin-rendered form field that exposes a numeric answer to the page. */
+export type ParacosmCustomInlineForm = CustomElementProperties & FormFieldSettings & {
+    type: 'custom-inline-form';
+    label: string;
+    value: number | '';
+    /** Plugin-owned answer data, stored independently for each repeated form entry. */
+    entryData?: Record<string, unknown>;
+    children: ParacosmLeaf[];
+};
 /** A plugin block that renders editable document content. */
 export type ParacosmCustomBlockText = CustomElementProperties & {
     blockLayout?: BlockLayout;
@@ -745,7 +765,7 @@ export type ParacosmCustomBlockVoid = CustomElementProperties & {
     children: ParacosmLeaf[];
 };
 /** Any inline or block Slate element rendered by a plugin. */
-export type ParacosmCustomElement = ParacosmCustomInlineText | ParacosmCustomInlineVoid | ParacosmCustomBlockText | ParacosmCustomBlockVoid;
+export type ParacosmCustomElement = ParacosmCustomInlineText | ParacosmCustomInlineVoid | ParacosmCustomInlineForm | ParacosmCustomBlockText | ParacosmCustomBlockVoid;
 /** A cell in a rich-text table, optionally calculated by a formula. */
 export type ParacosmTableCell = {
     /** Slate element kind used to select its renderer and editing behavior. */
@@ -820,6 +840,20 @@ export type ParacosmColumns = {
     widths: number[];
     /** Content columns in left-to-right order. */
     children: ParacosmColumn[];
+};
+export type ParacosmTab = {
+    type: 'tab';
+    id: string;
+    label: string;
+    textAlign?: AlignDirection;
+    children: ParacosmDescendent[];
+};
+export type ParacosmTabs = {
+    type: 'tabs';
+    placement: 'top' | 'left';
+    blockLayout?: BlockLayout;
+    textAlign?: AlignDirection;
+    children: ParacosmTab[];
 };
 /** Distinguish headings with identical names by their occurrence in the note. */
 export type HeadingReference = {
@@ -914,6 +948,8 @@ export type ParacosmList = {
 };
 /** One item in an ordered, unordered, or to-do list. */
 export type ParacosmListItem = {
+    /** Event generated from this item in an OutlineBlock. */
+    syncedEvent?: SyncedEvent;
     /** Slate element kind used to select its renderer and editing behavior. */
     type: 'list-item';
     /** Absent means unchecked. New edits save a FormCheckboxValue. */
@@ -926,9 +962,58 @@ export type ParacosmListItem = {
     children: ParacosmDescendent[];
 };
 /** Container elements that hold document nodes in the Slate tree. */
-export type ParacosmBranch = ParacosmParagraph | ParacosmHeading | ParacosmQuote | ParacosmSpoiler | ParacosmCode | ParacosmList | ParacosmListItem | ParacosmAdmonition | ParacosmTable | ParacosmTableRow | ParacosmTableCell | ParacosmColumns | ParacosmColumn | ParacosmFormGroupBlock | ParacosmCustomBlockText;
+export type ParacosmBranch = ParacosmParagraph | ParacosmOutlineBlock | ParacosmHeading | ParacosmQuote | ParacosmSpoiler | ParacosmCode | ParacosmList | ParacosmListItem | ParacosmAdmonition | ParacosmTable | ParacosmTableRow | ParacosmTableCell | ParacosmColumns | ParacosmColumn | ParacosmTabs | ParacosmTab | ParacosmFormGroupBlock | ParacosmCustomBlockText;
+/** Editable document content with an optional Timeline alongside it. */
+export type ParacosmOutlineBlock = {
+    type: 'outline-block';
+    pageRoot?: true;
+    timelineId?: string;
+    textAlign?: AlignDirection;
+    children: ParacosmDescendent[];
+};
+/** A reusable procedure with measured inputs, ordered steps, and measured outputs. */
+export type ParacosmRecipeBlock = {
+    type: 'recipe-block';
+    name?: string;
+    /** Marks this recipe as the whole page. */
+    pageRoot?: true;
+    blockLayout?: BlockLayout;
+    textAlign?: AlignDirection;
+    inputs: import('./recipe').RecipeItem[];
+    steps: import('./recipe').RecipeStep[];
+    outputs: import('./recipe').RecipeItem[];
+    children: ParacosmLeaf[];
+};
+/** A measured amount of a recipe input used inline in a procedure. */
+export type ParacosmRecipeInput = {
+    type: 'recipe-input';
+    itemId: string;
+    quantity: number;
+    unit: import('./recipe').RecipeUnit;
+    textAlign?: AlignDirection;
+    children: [{
+        text: '';
+    }];
+};
+/** The shared timer placeholder. Running state is private to the person who starts it. */
+export type TimerConfiguration = {
+    mode: 'alarm';
+    timestamp: number;
+} | {
+    mode: 'countdown';
+    calendarId: string;
+    fields: Record<string, string>;
+};
+export type ParacosmTimerBlock = {
+    type: 'timer-block';
+    id: string;
+    preset?: TimerConfiguration;
+    blockLayout?: BlockLayout;
+    textAlign?: AlignDirection;
+    children: ParacosmLeaf[];
+};
 /** All supported non-text nodes in a Paracosm Slate document. */
-export type ParacosmElement = ParacosmBranch | ParacosmCommentAnchor | ParacosmLink | ParacosmHyperlink | ParacosmHashtag | ParacosmIcon | ParacosmImage | ParacosmHorizontalRule | ParacosmExcalidraw | ParacosmDrawio | ParacosmAttachment | ParacosmSnippet | ParacosmFormField | ParacosmNodeView | ParacosmTimelineView | ParacosmFilterBlock | ParacosmCustomElement;
+export type ParacosmElement = ParacosmBranch | ParacosmCommentAnchor | ParacosmLink | ParacosmHyperlink | ParacosmHashtag | ParacosmIcon | ParacosmImage | ParacosmHorizontalRule | ParacosmExcalidraw | ParacosmDrawio | ParacosmAttachment | ParacosmSnippet | ParacosmFormField | ParacosmNodeView | ParacosmTimelineView | ParacosmFilterBlock | ParacosmRecipeBlock | ParacosmRecipeInput | ParacosmTimerBlock | ParacosmCustomElement;
 /** Any supported node that can appear in a Paracosm Slate document. */
 export type ParacosmDescendent = ParacosmElement | ParacosmLeaf;
 /** Slate editor with React bindings, undo history, and Paracosm element rendering. */
